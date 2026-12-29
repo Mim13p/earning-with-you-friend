@@ -1,40 +1,349 @@
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Earning With You Friend Admin</title>
-<style>
-body{margin:0;background:#f3f6fb;color:#172033;font-family:system-ui,"Noto Sans Bengali",sans-serif}.wrap{max-width:1050px;margin:auto;padding:16px}.card{background:white;padding:16px;margin:14px 0;border-radius:14px;border:1px solid #e5e9f0}h1{font-size:22px}input,button{box-sizing:border-box;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;width:100%;margin:5px 0}button{background:#2457d6;color:white;border:0;font-weight:bold;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.hidden{display:none}.msg{background:#edf4ff;padding:10px;border-radius:8px;margin:10px 0}.muted{color:#667085;font-size:12px}.row{display:flex;gap:10px;align-items:center}.row input{width:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px;border-bottom:1px solid #eee}.scroll{overflow:auto}
-</style></head><body><div class="wrap">
-<h1>⚙️ Earning With You Friend — Admin</h1>
-<section id="login" class="card"><h2>Admin Login</h2><input id="email" type="email" placeholder="Admin email"><input id="password" type="password" placeholder="Password"><button id="loginBtn">Login</button><div id="loginMsg" class="msg">Admin Custom Claim প্রয়োজন।</div></section>
-<main id="app" class="hidden"><button id="logout" style="max-width:120px">Logout</button><div id="msg" class="msg">লোড হচ্ছে...</div>
-<div class="grid">
-<section class="card"><h3>ইউজারের ব্যালেন্স</h3><input id="uid" placeholder="User UID"><input id="amount" type="number" step="0.01" placeholder="যোগ: 100 / বিয়োগ: -50"><input id="reason" placeholder="কারণ"><button id="adjust">ব্যালেন্স পরিবর্তন</button></section>
-<section class="card"><h3>Payment Now নম্বর</h3><input id="payNumber" placeholder="01940048085"><button id="saveNumber">নম্বর সংরক্ষণ</button></section>
-<section class="card"><h3>Withdrawal Methods</h3><div id="methods"></div><button id="saveMethods">সেভ</button></section>
-<section class="card"><h3>Games Lock / Unlock</h3><div id="games"></div><button id="saveGames">সেভ</button><p class="muted">game1/game2/game3 নামগুলো তোমার প্রকৃত Game ID দিয়ে বদলাবে।</p></section>
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172554">
+  <title>Earning With You Friend — Admin Panel</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;color:#172033;background:#f3f6fb}
+    *{box-sizing:border-box}
+    body{margin:0}
+    .wrap{max-width:1100px;margin:auto;padding:16px}
+    h1{font-size:22px;margin:8px 0 16px}
+    h2{font-size:19px;margin:0 0 12px}
+    h3{font-size:16px;margin:0 0 12px}
+    .card{background:#fff;border:1px solid #e5eaf2;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 4px 18px #1725540a}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+    input,select,button{font:inherit;border-radius:10px;padding:11px 12px;width:100%;margin:5px 0}
+    input,select{border:1px solid #cbd5e1;background:#fff;color:#172033}
+    button{border:0;background:#2457d6;color:#fff;font-weight:700;cursor:pointer}
+    button.secondary{background:#e8eefb;color:#18356f}
+    button.danger{background:#b42318}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    .hidden{display:none!important}
+    .muted{font-size:12px;color:#667085;line-height:1.5}
+    .message{padding:11px 12px;border-radius:10px;background:#eff6ff;color:#17418b;margin:10px 0;overflow-wrap:anywhere}
+    .message.error{background:#fff1f0;color:#a11b12}
+    .message.success{background:#ecfdf3;color:#067647}
+    .checkrow{display:flex;align-items:center;gap:10px;margin:8px 0}
+    .checkrow input{width:20px;height:20px;margin:0}
+    .tablewrap{overflow:auto}
+    table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}
+    th,td{text-align:left;padding:10px;border-bottom:1px solid #edf0f5;vertical-align:middle}
+    th{background:#f8fafc}
+    .smallbtn{width:auto;padding:7px 10px;margin:2px}
+    .topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .pill{display:inline-block;background:#eaf1ff;color:#214a9a;border-radius:999px;padding:4px 9px;font-size:12px}
+    .balanceform{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    @media(max-width:480px){.wrap{padding:10px}.card{padding:13px}.balanceform{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline">
+    <h1>⚙️ Earning With You Friend — Admin Panel</h1>
+    <span class="pill">Admin UID যাচাই চালু</span>
+  </div>
+
+  <section id="loginCard" class="card">
+    <h2>Admin Login</h2>
+    <p class="muted">শুধু নির্ধারিত Admin Firebase অ্যাকাউন্ট দিয়ে প্রবেশ করা যাবে।</p>
+    <input id="email" type="email" autocomplete="username" placeholder="Admin Email">
+    <input id="password" type="password" autocomplete="current-password" placeholder="Password">
+    <button id="loginBtn">লগইন</button>
+    <div id="loginMessage" class="message">আপনার Admin ইমেইল ও পাসওয়ার্ড দিন।</div>
+  </section>
+
+  <main id="adminApp" class="hidden">
+    <section class="card">
+      <div class="topline">
+        <div><b>Admin হিসেবে লগইন করেছেন</b><div class="muted" id="adminUidLabel"></div></div>
+        <button id="logoutBtn" class="danger" style="width:auto">লগআউট</button>
+      </div>
+      <div id="mainMessage" class="message">ডেটা লোড হচ্ছে…</div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h3>ইউজারের ব্যালেন্স পরিবর্তন</h3>
+        <input id="targetUid" placeholder="ইউজারের UID">
+        <div class="balanceform">
+          <input id="balanceAmount" type="number" step="0.01" min="0" placeholder="টাকার পরিমাণ">
+          <select id="balanceAction">
+            <option value="add">ব্যালেন্স যোগ (+)</option>
+            <option value="subtract">ব্যালেন্স কমানো (−)</option>
+            <option value="set">নতুন ব্যালেন্স সেট</option>
+          </select>
+        </div>
+        <button id="updateBalanceBtn">ব্যালেন্স আপডেট</button>
+        <p class="muted">এখানে কোনো লেনদেনের ইতিহাস রাখা হবে না; শুধু users/{UID} ডকুমেন্টের balance ফিল্ড বদলাবে।</p>
+      </section>
+
+      <section class="card">
+        <h3>Payment Now নম্বর</h3>
+        <input id="paymentNumber" inputmode="tel" placeholder="01940048085">
+        <button id="savePaymentNumber">নম্বর সংরক্ষণ</button>
+      </section>
+
+      <section class="card">
+        <h3>Withdrawal Methods</h3>
+        <div id="methodOptions"></div>
+        <button id="saveMethods">পেমেন্ট অপশন সংরক্ষণ</button>
+      </section>
+
+      <section class="card">
+        <h3>Games Lock / Unlock</h3>
+        <div id="gameOptions"></div>
+        <button id="saveGames">গেম সেটিংস সংরক্ষণ</button>
+        <p class="muted">প্রাথমিক game1, game2, game3 দেখানো হবে। আপনার ওয়েবসাইটে ভিন্ন Game ID থাকলে এখানে সেই ID লিখে যোগ করুন।</p>
+        <input id="newGameId" placeholder="নতুন Game ID (যেমন game4)">
+        <button id="addGame" class="secondary">Game ID যোগ করুন</button>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="topline">
+        <h2>সকল ইউজার</h2>
+        <span id="userCount" class="pill">0 জন</span>
+      </div>
+      <input id="searchUsers" placeholder="নাম, ইমেইল অথবা UID দিয়ে খুঁজুন">
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>নাম / ইমেইল</th><th>UID</th><th>বর্তমান ব্যালেন্স</th><th>Status</th><th>কাজ</th></tr></thead>
+          <tbody id="userRows"><tr><td colspan="5">লোড হচ্ছে…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="muted">ইউজার তালিকা Firestore-এর users কালেকশন থেকে আসবে। Authentication-এ ইউজার থাকলেও users/{UID} ডকুমেন্ট তৈরি না থাকলে এখানে দেখা যাবে না।</p>
+    </section>
+  </main>
 </div>
-<section class="card"><h3>সকল ইউজার</h3><input id="search" placeholder="নাম, ইমেইল বা UID দিয়ে খুঁজুন"><div class="scroll"><table><thead><tr><th>নাম / ইমেইল</th><th>UID</th><th>Balance</th><th>Status</th><th></th></tr></thead><tbody id="users"><tr><td colspan="5">Loading...</td></tr></tbody></table></div></section>
-</main></div>
+
 <script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,collection,doc,getDoc,setDoc,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import{getFunctions,httpsCallable}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
-const firebaseConfig={apiKey:"AIzaSyBqvHHb5QCuiB5ViE5tWSHHeRxp4DhXD0c",authDomain:"earn-with-your-friend.firebaseapp.com",databaseURL:"https://earn-with-your-friend-default-rtdb.firebaseio.com",projectId:"earn-with-your-friend",storageBucket:"earn-with-your-friend.firebasestorage.app",messagingSenderId:"560209644756",appId:"1:560209644756:web:9fd62e1ae23b7af00f3f41"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),functions=getFunctions(app);
-const $=id=>document.getElementById(id);let cache=[],stop=null;
-const say=(s)=>$("msg").textContent=s;
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-$("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){$("loginMsg").textContent=e.message}};
-$("logout").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,async u=>{if(stop){stop();stop=null}if(!u){$("login").classList.remove("hidden");$("app").classList.add("hidden");return}
-try{const t=await u.getIdTokenResult(true);if(t.claims.admin!==true){await signOut(auth);$("loginMsg").textContent="এই অ্যাকাউন্ট Admin নয়।";return}
-$("login").classList.add("hidden");$("app").classList.remove("hidden");await loadSettings();
-stop=onSnapshot(collection(db,"users"),s=>{cache=s.docs.map(d=>({uid:d.id,...d.data()}));render();say(cache.length+" জন ইউজার পাওয়া গেছে")},e=>say("User load error: "+e.message))
-}catch(e){say(e.message);await signOut(auth)}});
-async function loadSettings(){let s=await getDoc(doc(db,"settings","platform")),d=s.exists()?s.data():{};$("payNumber").value=d.paymentNowNumber||"01940048085";let p=d.paymentMethods||{bkash:true,nagad:true,rocket:true};$("methods").innerHTML=["bkash","nagad","rocket"].map(k=>`<label class="row">${k.toUpperCase()} <input type="checkbox" id="p_${k}" ${p[k]!==false?"checked":""}></label>`).join("");let g=d.games||{game1:true,game2:true,game3:true};$("games").innerHTML=Object.keys(g).map(k=>`<label class="row">${esc(k)} <input type="checkbox" id="g_${esc(k)}" ${g[k]!==false?"checked":""}></label>`).join("")}
-$("saveNumber").onclick=async()=>{try{let n=$("payNumber").value.trim();if(!/^[0-9+ -]{8,20}$/.test(n))throw Error("সঠিক নম্বর দিন");await setDoc(doc(db,"settings","platform"),{paymentNowNumber:n},{merge:true});say("Payment Now নম্বর সংরক্ষিত হয়েছে")}catch(e){say(e.message)}};
-$("saveMethods").onclick=async()=>{try{let p={};["bkash","nagad","rocket"].forEach(k=>p[k]=$("p_"+k).checked);await setDoc(doc(db,"settings","platform"),{paymentMethods:p},{merge:true});say("Payment methods saved")}catch(e){say(e.message)}};
-$("saveGames").onclick=async()=>{try{let g={};$("games").querySelectorAll("input").forEach(x=>g[x.id.slice(2)]=x.checked);await setDoc(doc(db,"settings","platform"),{games:g},{merge:true});say("Game settings saved")}catch(e){say(e.message)}};
-$("adjust").onclick=async()=>{try{let userId=$("uid").value.trim(),amount=Number($("amount").value),reason=$("reason").value.trim();if(!userId||!Number.isFinite(amount)||amount===0||!reason)throw Error("UID, amount ও কারণ লিখুন");let fn=httpsCallable(functions,"adjustUserBalance"),r=await fn({userId,amount,reason});say("নতুন ব্যালেন্স: ৳"+r.data.newBalance)}catch(e){say("Balance error: "+e.message)}};
-function render(){let q=$("search").value.toLowerCase();$("users").innerHTML=cache.filter(u=>[u.name,u.email,u.uid].some(v=>String(v||"").toLowerCase().includes(q))).map(u=>`<tr><td>${esc(u.name)}<br>${esc(u.email)}</td><td>${esc(u.uid)}</td><td>৳${Number(u.balance||0).toFixed(2)}</td><td>${esc(u.status||"unknown")}</td><td><button data-uid="${esc(u.uid)}">Select</button></td></tr>`).join("")||'<tr><td colspan="5">কোনো ইউজার নেই</td></tr>';$("users").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("uid").value=b.dataset.uid;window.scrollTo({top:0,behavior:"smooth"})})}
-$("search").oninput=render;
-</script></body></html>
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getFirestore, collection, doc, getDoc, setDoc, updateDoc, onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const ADMIN_UID = "vw2waoujwTcKVhUFPG9yMKkyf1m1";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBqvHHb5QCuiB5Vi5E5tWSHHeRxp4DhXD0c",
+  authDomain: "earn-with-your-friend.firebaseapp.com",
+  databaseURL: "https://earn-with-your-friend-default-rtdb.firebaseio.com",
+  projectId: "earn-with-your-friend",
+  storageBucket: "earn-with-your-friend.firebasestorage.app",
+  messagingSenderId: "560209644756",
+  appId: "1:560209644756:web:9fd62e1ae23b7af00f3f41"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+
+let usersCache = [];
+let unsubscribeUsers = null;
+let gameState = {game1:true, game2:true, game3:true};
+
+function showMessage(id, message, type="") {
+  const el = $(id);
+  el.textContent = message;
+  el.className = "message" + (type ? " " + type : "");
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[ch]);
+}
+
+$("loginBtn").addEventListener("click", async () => {
+  $("loginBtn").disabled = true;
+  try {
+    await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+  } catch (error) {
+    showMessage("loginMessage", "লগইন হয়নি: " + error.message, "error");
+  } finally {
+    $("loginBtn").disabled = false;
+  }
+});
+
+$("logoutBtn").addEventListener("click", () => signOut(auth));
+
+onAuthStateChanged(auth, async user => {
+  if (unsubscribeUsers) {
+    unsubscribeUsers();
+    unsubscribeUsers = null;
+  }
+
+  if (!user) {
+    $("loginCard").classList.remove("hidden");
+    $("adminApp").classList.add("hidden");
+    return;
+  }
+
+  if (user.uid !== ADMIN_UID) {
+    await signOut(auth);
+    showMessage("loginMessage", "এই অ্যাকাউন্টটি নির্ধারিত Admin UID নয়।", "error");
+    return;
+  }
+
+  $("loginCard").classList.add("hidden");
+  $("adminApp").classList.remove("hidden");
+  $("adminUidLabel").textContent = user.uid;
+  showMessage("mainMessage", "Admin যাচাই সফল। ডেটা লোড হচ্ছে…");
+
+  await loadSettings();
+
+  unsubscribeUsers = onSnapshot(collection(db, "users"), snapshot => {
+    usersCache = snapshot.docs.map(item => ({uid:item.id, ...item.data()}));
+    renderUsers();
+    showMessage("mainMessage", usersCache.length + "টি ইউজার ডকুমেন্ট পাওয়া গেছে।", "success");
+  }, error => {
+    showMessage("mainMessage", "ইউজার লোড করা যায়নি: " + error.message, "error");
+  });
+});
+
+async function loadSettings() {
+  try {
+    const snap = await getDoc(doc(db, "settings", "platform"));
+    const data = snap.exists() ? snap.data() : {};
+    $("paymentNumber").value = data.paymentNowNumber || "01940048085";
+
+    const methods = data.paymentMethods || {bkash:true, nagad:true, rocket:true};
+    $("methodOptions").innerHTML = ["bkash","nagad","rocket"].map(key =>
+      `<label class="checkrow"><input type="checkbox" id="method_${key}" ${methods[key] !== false ? "checked" : ""}> ${key.toUpperCase()}</label>`
+    ).join("");
+
+    gameState = data.games || {game1:true, game2:true, game3:true};
+    renderGames();
+  } catch (error) {
+    showMessage("mainMessage", "Settings পড়া যায়নি: " + error.message, "error");
+  }
+}
+
+function renderGames() {
+  $("gameOptions").innerHTML = Object.keys(gameState).map(key =>
+    `<label class="checkrow"><input type="checkbox" data-game="${escapeHtml(key)}" ${gameState[key] !== false ? "checked" : ""}> ${escapeHtml(key)}</label>`
+  ).join("") || "<p class='muted'>কোনো Game ID নেই।</p>";
+}
+
+$("addGame").addEventListener("click", () => {
+  const id = $("newGameId").value.trim();
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) {
+    showMessage("mainMessage", "Game ID-তে শুধু ইংরেজি অক্ষর, সংখ্যা, _ অথবা - ব্যবহার করুন।", "error");
+    return;
+  }
+  if (Object.hasOwn(gameState, id)) {
+    showMessage("mainMessage", "এই Game ID আগে থেকেই আছে।", "error");
+    return;
+  }
+  gameState[id] = true;
+  $("newGameId").value = "";
+  renderGames();
+});
+
+$("savePaymentNumber").addEventListener("click", async () => {
+  const number = $("paymentNumber").value.trim();
+  if (!/^[0-9+ -]{8,20}$/.test(number)) {
+    showMessage("mainMessage", "সঠিক Payment নম্বর লিখুন।", "error");
+    return;
+  }
+  try {
+    await setDoc(doc(db, "settings", "platform"), {paymentNowNumber:number}, {merge:true});
+    showMessage("mainMessage", "Payment নম্বর সংরক্ষণ হয়েছে।", "success");
+  } catch (error) {
+    showMessage("mainMessage", "সংরক্ষণ হয়নি: " + error.message, "error");
+  }
+});
+
+$("saveMethods").addEventListener("click", async () => {
+  const paymentMethods = {};
+  ["bkash","nagad","rocket"].forEach(key => {
+    paymentMethods[key] = $("method_" + key)?.checked === true;
+  });
+  try {
+    await setDoc(doc(db, "settings", "platform"), {paymentMethods}, {merge:true});
+    showMessage("mainMessage", "পেমেন্ট অপশন সংরক্ষণ হয়েছে।", "success");
+  } catch (error) {
+    showMessage("mainMessage", "সংরক্ষণ হয়নি: " + error.message, "error");
+  }
+});
+
+$("saveGames").addEventListener("click", async () => {
+  document.querySelectorAll("[data-game]").forEach(input => {
+    gameState[input.dataset.game] = input.checked;
+  });
+  try {
+    await setDoc(doc(db, "settings", "platform"), {games:gameState}, {merge:true});
+    showMessage("mainMessage", "গেম Lock / Unlock সেটিংস সংরক্ষণ হয়েছে।", "success");
+  } catch (error) {
+    showMessage("mainMessage", "সংরক্ষণ হয়নি: " + error.message, "error");
+  }
+});
+
+$("updateBalanceBtn").addEventListener("click", async () => {
+  const uid = $("targetUid").value.trim();
+  const amount = Number($("balanceAmount").value);
+  const action = $("balanceAction").value;
+
+  if (!uid || $("balanceAmount").value.trim() === "" || !Number.isFinite(amount) || amount < 0) {
+    showMessage("mainMessage", "সঠিক User UID ও শূন্য বা তার বেশি টাকার পরিমাণ লিখুন।", "error");
+    return;
+  }
+
+  try {
+    const userRef = doc(db, "users", uid);
+    const userSnap = await getDoc(userRef);
+    if (!userSnap.exists()) throw new Error("এই UID-এর users ডকুমেন্ট পাওয়া যায়নি।");
+
+    const oldBalance = Number(userSnap.data().balance || 0);
+    if (!Number.isFinite(oldBalance)) throw new Error("বর্তমান ব্যালেন্সের ডেটা সঠিক নয়।");
+
+    let newBalance;
+    if (action === "add") newBalance = oldBalance + amount;
+    else if (action === "subtract") newBalance = oldBalance - amount;
+    else newBalance = amount;
+
+    if (newBalance < 0) throw new Error("ব্যালেন্স শূন্যের নিচে করা যাবে না।");
+
+    await updateDoc(userRef, {balance:newBalance});
+    showMessage("mainMessage", "ব্যালেন্স সফলভাবে আপডেট হয়েছে। নতুন ব্যালেন্স: ৳" + newBalance.toFixed(2), "success");
+    $("balanceAmount").value = "";
+  } catch (error) {
+    showMessage("mainMessage", "ব্যালেন্স পরিবর্তন হয়নি: " + error.message, "error");
+  }
+});
+
+function renderUsers() {
+  const query = $("searchUsers").value.trim().toLowerCase();
+  const filtered = usersCache.filter(user =>
+    [user.name, user.email, user.uid, user.status]
+      .some(value => String(value ?? "").toLowerCase().includes(query))
+  );
+
+  $("userCount").textContent = usersCache.length + " জন";
+  $("userRows").innerHTML = filtered.map(user => `
+    <tr>
+      <td>${escapeHtml(user.name || "নাম নেই")}<br><span class="muted">${escapeHtml(user.email || "")}</span></td>
+      <td>${escapeHtml(user.uid)}</td>
+      <td>৳${Number(user.balance || 0).toFixed(2)}</td>
+      <td>${escapeHtml(user.status || "unknown")}</td>
+      <td><button class="smallbtn" data-select-uid="${escapeHtml(user.uid)}">ব্যালেন্স পরিবর্তন</button></td>
+    </tr>
+  `).join("") || '<tr><td colspan="5">কোনো ইউজার ডকুমেন্ট পাওয়া যায়নি।</td></tr>';
+
+  document.querySelectorAll("[data-select-uid]").forEach(button => {
+    button.addEventListener("click", () => {
+      $("targetUid").value = button.dataset.selectUid;
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+  });
+}
+$("searchUsers").addEventListener("input", renderUsers);
+</script>
+</body>
+</html>
